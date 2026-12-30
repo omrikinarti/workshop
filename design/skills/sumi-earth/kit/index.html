@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field journal · Sumi Earth 1.1</title>
+<link rel="stylesheet" href="sumi.css">
+<script src="sumi.js" defer></script>
+<style>
+body{margin:0}
+main{width:min(980px,90%);margin:auto;padding-block:36px 70px}
+header,.actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header{justify-content:space-between}
+h1,h2{font-family:var(--font-serif);font-weight:400;margin:0}
+h1{font-size:clamp(40px,6vw,64px);line-height:1.05;letter-spacing:-.04em;margin:40px 0 10px}
+h2{font-size:28px;color:var(--tea);line-height:1.2}
+p{margin:0}
+header div{display:flex;gap:12px;align-items:center}
+.subtitle{font:400 20px/1.5 var(--font-serif);color:var(--muted)}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:32px 0}
+.layout .fn-card{display:grid;gap:18px;align-content:start;padding:clamp(16px,3vw,28px)}
+.hand{font-size:23px;color:var(--earth)}
+#plot svg{display:block;width:100%;height:auto}
+.fn-alert[hidden],.fn-help[hidden]{display:none}
+#counts{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.actions{gap:12px}}
+</style>
+</head>
+<body class="fn-root">
+<main>
+<header>
+<div><span class="seal" lang="ja">野帳</span><span class="fn-kicker">Field Notes &nbsp; / &nbsp; Sumi Earth</span></div>
+<button type="button" class="fn-btn fn-btn--sm" id="theme">Switch to Night</button>
+</header>
+<h1>Morning at the lake</h1>
+<p class="subtitle">A week of bird sightings on the northern shore of Lake Kawaguchi.</p>
+<div class="layout">
+<form class="fn-card" id="entry" novalidate>
+<h2>Record a sighting</h2>
+<div class="fn-field">
+<label class="fn-label" for="species">Species</label>
+<select id="species" class="fn-select"><option>Kingfisher</option><option>Grey heron</option><option>Tree sparrow</option></select>
+</div>
+<div class="fn-field">
+<label class="fn-label" for="count">Birds seen today</label>
+<input id="count" class="fn-input" type="number" min="1" max="99" value="2" required aria-describedby="hint">
+<span id="hint" class="fn-help">Enter a whole number from 1 to 99.</span>
+</div>
+<div class="fn-field"><label class="fn-label" for="notes">Field notes</label>
+<textarea class="fn-textarea" id="notes" placeholder="Where did they land?"></textarea></div>
+<div class="actions"><button type="submit" class="fn-btn fn-btn--primary">Add sighting</button><button type="reset" class="fn-btn fn-btn--quiet">Reset</button></div>
+</form>
+<article class="fn-card">
+<div class="hand">Seven mornings</div>
+<h2 id="total"></h2>
+<div id="plot" aria-hidden="true"></div>
+<div id="counts" class="fn-small" aria-label="Sightings by day"></div>
+<div class="fn-alert fn-alert--info" role="status" id="notice">
+<span class="fn-mark fn-mark--fill fn-mark--blue fn-mark--lg" aria-hidden="true"></span>
+<div><strong>Local notebook</strong>Sample entries reset when you reload.</div>
+</div>
+</article>
+</div>
+</main>
+<script>
+const find=id=>document.getElementById(id)
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],data=[6,11,8,14,10,16,9]
+function render(){
+ find('total').textContent=data.reduce((a,b)=>a+b,0)+' birds this week'
+ find('counts').innerHTML=days.map((d,i)=>'<span>'+d+' <b>'+data[i]+'</b></span>').join('')
+ find('plot').innerHTML=FieldNotes.columns({categories:days,series:[{name:'Birds',values:data}],width:390,height:190,label:'Daily bird count'})
+}
+find('theme').onclick=()=>{
+ const page=document.documentElement,dark=page.dataset.theme==='dark'
+ page.dataset.theme=dark?'light':'dark'
+ find('theme').textContent=dark?'Switch to Night':'Switch to Paper'
+}
+function notice(kind,mark,title,text){
+ const n=find('notice')
+ n.className='fn-alert fn-alert--'+kind
+ n.firstElementChild.className='fn-mark fn-mark--lg '+mark
+ const b=document.createElement('strong')
+ b.textContent=title
+ n.lastElementChild.replaceChildren(b,text)
+}
+function validate(show){
+ const field=find('count'),valid=field.checkValidity()
+ field.setAttribute('aria-invalid',String(!valid&&show))
+ field.parentElement.classList.toggle('is-error',!valid&&show)
+ return valid
+}
+find('count').oninput=()=>validate(false)
+find('entry').onreset=()=>{validate(false);notice('info','fn-mark--fill fn-mark--blue','Form cleared','The weekly count is unchanged.')}
+find('entry').onsubmit=e=>{
+ e.preventDefault()
+ if(!validate(true)){
+  notice('danger','fn-mark--cross fn-mark--danger','Check the count','Enter a whole number from 1 to 99.')
+  find('count').focus()
+  return
+ }
+ const number=find('count').valueAsNumber
+ data[6]+=number
+ render()
+ notice('success','fn-mark--check fn-mark--green','Added to Sunday',find('species').value+' × '+number+(find('notes').value.trim()?' · '+find('notes').value.trim():''))
+}
+document.addEventListener('DOMContentLoaded',render)
+</script>
+</body>
+</html>
