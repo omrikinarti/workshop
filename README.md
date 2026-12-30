@@ -1,6 +1,6 @@
-# Claude workshop
+# Workshop
 
-Things I made while working with Claude, shared so you can use them or take them apart.
+Bits and pieces I like to share.
 
 | Folder | What it is |
 |---|---|

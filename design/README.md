@@ -23,11 +23,11 @@ A climbing gym's booking page, before and after. Claude was asked to improve it 
 For Claude Code, copy the skills into your personal skills folder. This skips any you already have.
 
 ```bash
-git clone https://github.com/omrikinarti/claude-workshop.git
+git clone https://github.com/omrikinarti/workshop.git
 ```
 
 ```bash
-mkdir -p ~/.claude/skills && for s in claude-workshop/design/skills/*/; do n=$(basename "$s"); [ -e ~/.claude/skills/"$n" ] && echo "skipped $n" || cp -R "$s" ~/.claude/skills/"$n"; done
+mkdir -p ~/.claude/skills && for s in workshop/design/skills/*/; do n=$(basename "$s"); [ -e ~/.claude/skills/"$n" ] && echo "skipped $n" || cp -R "$s" ~/.claude/skills/"$n"; done
 ```
 
 To use them in one project only, copy them into its `.claude/skills/` instead. Take what you need: `interface-design` works alone, and the Apple skills matter only for Apple apps. Then start a new session.
